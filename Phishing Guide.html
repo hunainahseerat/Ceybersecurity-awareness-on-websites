@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Phishing Attacks — Guide</title>
+  <style>
+    body{margin:0;font-family:Inter,Arial;background:#081125;color:#ecfbff}
+    header{background:#05203a;padding:20px;text-align:center;color:#8fe9ff;font-size:22px}
+    .wrap{max-width:1000px;margin:36px auto;padding:20px;background:rgba(255,255,255,0.02);border-radius:12px}
+    h1{color:#9fefff}
+    .row{display:flex;flex-wrap:wrap;gap:18px}
+    .card{flex:1 1 320px;background:#071a33;padding:14px;border-radius:10px}
+    ul{margin-left:16px}
+    img{width:100%;border-radius:10px;margin-top:12px;cursor:pointer}
+    a.btn{display:inline-block;margin:12px 8px;padding:10px 16px;border-radius:8px;background:#86f0ff;color:#012; text-decoration:none;font-weight:700}
+
+    /* Video cover overlay */
+    .video-cover {
+      position: relative;
+      display: inline-block;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-top: 12px;
+      box-shadow: 0 0 20px rgba(134,240,255,0.3);
+      transition: 0.3s ease-in-out;
+    }
+
+    .video-cover:hover {
+      transform: scale(1.03);
+      box-shadow: 0 0 30px rgba(134,240,255,0.5);
+    }
+
+    .video-cover::after {
+      content: '▶';
+      position: absolute;
+      font-size: 50px;
+      color: rgba(255,255,255,0.8);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <header>Phishing — How to Detect & Avoid</header>
+  <div class="wrap">
+    <h1>What is phishing?</h1>
+    <p>Phishing is an attempt to trick you into revealing credentials, financial details or installing malware using deceptive messages (email, SMS, social media).</p>
+
+    <div class="row" style="margin-top:16px">
+      <div class="card">
+        <h3>Common indicators</h3>
+        <ul>
+          <li>Sender address differs slightly from official address</li>
+          <li>Urgent tone, threats (account closed, pay now)</li>
+          <li>Links that don't match visible text or domains with extra words</li>
+          <li>Requests for passwords, OTPs, or payment via non-standard methods</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>How to verify</h3>
+        <ul>
+          <li>Hover links to see actual domain (don't click)</li>
+          <li>Open the website manually by typing the real domain</li>
+          <li>Check SPF/DKIM or contact sender via official channels</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>Phishing via SMS (smishing) & voice (vishing)</h3>
+        <p>Be cautious with unknown SMS links and callers asking for codes. Banks never ask for full passwords or OTPs.</p>
+      </div>
+    </div>
+
+    <h2 style="margin-top:18px">Protective measures</h2>
+    <ul>
+      <li>Enable MFA (2FA) on all important accounts — reduces account takeover risk</li>
+      <li>Use email filters / anti-phishing features provided by providers</li>
+      <li>Never paste OTP or 2FA codes into pages linked from messages</li>
+      <li>Report suspicious emails to your provider or IT team</li>
+    </ul>
+
+    <h2 style="margin-top:18px">Tools & links</h2>
+    <ul>
+      <li><a class="link" href="https://phishingtest.org/" target="_blank">Phishing test resources</a></li>
+      <li><a class="link" href="https://haveibeenpwned.com" target="_blank">Have I Been Pwned</a> — check if your email was in leaks</li>
+      <li><a class="link" href="https://www.phishtank.com" target="_blank">PhishTank</a> — community phishing database</li>
+    </ul>
+
+    <div style="margin-top:18px">
+      <h2>Videos: Spot & Avoid Phishing</h2>
+      
+      <a class="video-cover" href="https://youtu.be/XBkzBrXlle0?si=llW6-iiQS6g-dkCK" target="_blank">
+        <img src="https://img.youtube.com/vi/XBkzBrXlle0/hqdefault.jpg" alt="What is Phishing Video">
+      </a>
+
+      <a class="video-cover" href="https://youtu.be/7hwGbhD5O4Q?si=N30M5LZQinVuFcbV" target="_blank">
+        <img src="https://img.youtube.com/vi/7hwGbhD5O4Q/hqdefault.jpg" alt="How to Detect Phishing Emails Video">
+      </a>
+
+      <a class="video-cover" href="https://youtu.be/TCOqrDITbgk?si=F3bbdORqCaEtt0tS" target="_blank">
+        <img src="https://img.youtube.com/vi/TCOqrDITbgk/hqdefault.jpg" alt="Smishing & Vishing Video">
+      </a>
+
+    </div>
+
+    <footer style="margin-top:18px;display:flex;justify-content:center;gap:12px">
+      <a class="btn" onclick="history.back()">⬅ Back</a>
+      <a class="btn" href="CyberSecurity Awareness.html">🏠 Home</a>
+    </footer>
+  </div>
+</body>
+</html>

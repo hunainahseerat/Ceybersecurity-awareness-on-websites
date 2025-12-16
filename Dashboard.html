@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard — Quiz Results</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  body { font-family: Poppins, sans-serif; margin:0; padding:20px; background:#f4f7fb; color:#111; }
+  .container { max-width:1100px; margin:0 auto; }
+  header { display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; }
+  h1 { margin:0; font-size:20px; }
+  .btn { padding:8px 12px; border-radius:8px; border:none; cursor:pointer; background:#00eaff; color:#000; }
+  .controls { display:flex; gap:8px; align-items:center; }
+  table { width:100%; border-collapse:collapse; background:#fff; border-radius:8px; overflow:hidden; box-shadow:0 6px 20px rgba(0,0,0,0.06); }
+  th, td { padding:10px 12px; text-align:left; border-bottom:1px solid #eee; font-size:14px; }
+  th { background:#fafafa; font-weight:600; }
+  .top-actions { display:flex; gap:8px; margin-bottom:12px; }
+  #chartWrap { background:#fff; padding:12px; border-radius:8px; box-shadow:0 6px 20px rgba(0,0,0,0.06); margin-bottom:12px; }
+  .search { padding:8px; border-radius:8px; border:1px solid #ddd; }
+  .small { font-size:13px; color:#666; }
+  .danger { background:#ff4d4d; color:#fff; }
+  .muted { color:#666; font-size:13px; }
+  .no-data { padding:18px; text-align:center; color:#666; }
+  .welcome { font-size:14px; color:#555; margin-left:10px; }
+  @media(max-width:720px){ th, td{ font-size:12px; padding:8px; } }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div style="display:flex; align-items:center;">
+      <h1>Quiz Dashboard</h1>
+      <span class="welcome">Welcome, <span id="welcomeUser">User</span>!</span>
+    </div>
+    <div class="controls">
+      <!-- Controls can be added here if needed -->
+    </div>
+  </header>
+
+  <div class="top-actions" style="margin-bottom:12px;">
+    <input id="searchInput" class="search" placeholder="Search by name or email or ID" oninput="renderTable()" />
+    <button class="btn" onclick="exportCSV()">Export CSV</button>
+    <button class="btn" onclick="clearAll()" style="background:#ffb3b3;">Clear All</button>
+  </div>
+
+  <div id="chartWrap">
+    <canvas id="scoreChart" height="80"></canvas>
+    <div class="small muted">Bar chart shows most recent results (max 50 shown).</div>
+  </div>
+
+  <div id="tableWrap">
+    <table id="resultsTable">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Quiz</th>
+          <th>ID</th>
+          <th>Name</th>
+          <th>Email</th>
+          <th>City</th>
+          <th>Institute</th>
+          <th>Score</th>
+          <th>Date</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="resultsBody"></tbody>
+    </table>
+    <div id="noData" class="no-data" style="display:none;">No results yet. Take quiz to generate data.</div>
+  </div>
+
+  <!-- Buttons at the bottom -->
+  <div style="margin-top:20px; text-align:center;">
+    <button class="btn" onclick="goHome()">Home</button>
+    <button class="btn danger" onclick="logout()">Logout</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- Your original dashboard script (unchanged) -->
+<script>
+/*
+  Auto-detect & load quiz results from localStorage.
+  - Adds email/city/institute parsing
+  - Updates Chart.js chart
+  - Minimal changes to your page structure
+*/
+
+let chartInstance = null;
+
+/* Normalize an entry to the fields we need */
+function parseEntry(entry, keyHint) {
+  return {
+    id: entry.id || entry.ID || entry.verificationId || entry.verifId || entry.verificationID || (entry.name ? ('R' + Math.floor(100000 + Math.random()*900000)) : ''),
+    name: entry.name || entry.studentName || entry.fullName || entry.username || entry.user || 'Unknown',
+    email: entry.email || entry.eMail || entry.userEmail || entry.mail || '',
+    city: entry.city || entry.location || entry.town || '',
+    institute: entry.institute || entry.institution || entry.school || entry.college || '',
+    quiz: entry.quiz || entry.quizName || entry.type || keyHint || 'Unknown',
+    score: (typeof entry.score === 'number') ? entry.score
+           : (typeof entry.score === 'string' && entry.score.match(/^\d+%?$/) ? parseInt(entry.score,10) : (entry.percent || entry.scoreValue || 0)),
+    date: entry.date || entry.takenAt || entry.timestamp || entry.submittedAt || new Date().toISOString()
+  };
+}
+
+/* Scan localStorage and return normalized rows */
+function getAllQuizResultsAuto() {
+  const all = [];
+
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+
+    if (!key || (!/quiz/i.test(key) && !/result/i.test(key) && !/results/i.test(key))) continue;
+
+    let raw = localStorage.getItem(key);
+    if (!raw) continue;
+
+    try {
+      const parsed = JSON.parse(raw);
+
+      if (Array.isArray(parsed)) {
+        parsed.forEach(item => {
+          if (item && typeof item === 'object') all.push(parseEntry(item, key));
+        });
+      } else if (parsed && typeof parsed === 'object') {
+        all.push(parseEntry(parsed, key));
+      }
+    } catch (err) {
+      // ignore non-json entries
+    }
+  }
+
+  all.sort((a,b) => {
+    const da = Date.parse(a.date) || 0;
+    const db = Date.parse(b.date) || 0;
+    return db - da;
+  });
+
+  return all;
+}
+
+/* Render table and call chart update */
+function renderAutoDashboard() {
+  const tbody = document.getElementById('resultsBody');
+  const noData = document.getElementById('noData');
+  if (!tbody) {
+    console.error('resultsBody element not found.');
+    return;
+  }
+  tbody.innerHTML = '';
+
+  const q = document.getElementById("searchInput").value.toLowerCase().trim();
+  const rows = getAllQuizResultsAuto().filter(r => {
+    if (!q) return true;
+    return (r.name||'').toLowerCase().includes(q) ||
+           (r.email||'').toLowerCase().includes(q) ||
+           (r.id||'').toLowerCase().includes(q) ||
+           (r.quiz||'').toLowerCase().includes(q);
+  });
+
+  if (!rows.length) noData.style.display = 'block';
+  else noData.style.display = 'none';
+
+  rows.forEach((r, idx) => {
+    const tr = document.createElement('tr');
+
+    let displayDate = r.date;
+    try { displayDate = new Date(r.date).toLocaleString(); } catch(e){}
+
+    let scoreText = (r.score === 0 || r.score) ? (Number(r.score) + '%') : '0%';
+
+    tr.innerHTML = `
+      <td>${idx+1}</td>
+      <td>${escapeHtml(String(r.quiz || 'Unknown'))}</td>
+      <td>${escapeHtml(String(r.id || ''))}</td>
+      <td>${escapeHtml(String(r.name || 'Unknown'))}</td>
+      <td>${escapeHtml(String(r.email || ''))}</td>
+      <td>${escapeHtml(String(r.city || ''))}</td>
+      <td>${escapeHtml(String(r.institute || ''))}</td>
+      <td>${escapeHtml(scoreText)}</td>
+      <td>${escapeHtml(displayDate)}</td>
+      <td><button style="padding:6px 8px;border-radius:6px;border:none;background:#ff6b6b;color:#fff;cursor:pointer" onclick="removeEntryFromLocal(${idx})">Delete</button></td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  updateChart(rows);
+}
+
+function escapeHtml(s){
+  if (s === null || s === undefined) return '';
+  return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+}
+
+function removeEntryFromLocal(indexInRender) {
+  const flattened = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (!key || (!/quiz/i.test(key) && !/result/i.test(key) && !/results/i.test(key))) continue;
+    try {
+      const arr = JSON.parse(localStorage.getItem(key));
+      if (Array.isArray(arr)) {
+        arr.forEach((entry, pos) => {
+          flattened.push({ key, pos, entry, normalized: parseEntry(entry, key) });
+        });
+      }
+    } catch(e){}
+  }
+
+  flattened.sort((a,b) => {
+    const da = Date.parse(a.normalized.date) || 0;
+    const db = Date.parse(b.normalized.date) || 0;
+    return db - da;
+  });
+
+  const target = flattened[indexInRender];
+  if (!target) { alert('Could not find entry to delete.'); return; }
+
+  try {
+    const arr = JSON.parse(localStorage.getItem(target.key));
+    if (!Array.isArray(arr)) throw new Error('source not array');
+    arr.splice(target.pos, 1);
+    localStorage.setItem(target.key, JSON.stringify(arr));
+    alert('Entry deleted.');
+    renderAutoDashboard();
+  } catch(e){
+    console.error('Delete failed', e);
+    alert('Failed to delete entry (see console).');
+  }
+}
+
+function updateChart(rows) {
+  const latest = rows.slice(0, 50).slice().reverse();
+  const labels = latest.map(x => {
+    try { return new Date(x.date).toLocaleDateString(); } catch(e){ return x.date || ''; }
+  });
+  const scores = latest.map(x => Number(x.score) || 0);
+
+  const ctx = document.getElementById('scoreChart').getContext('2d');
+  if (chartInstance) chartInstance.destroy();
+
+  chartInstance = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{
+        label: 'Score %',
+        data: scores,
+        backgroundColor: scores.map(s => s >= 60 ? 'rgba(0,200,150,0.8)' : 'rgba(255,99,71,0.85)'),
+        borderRadius: 4
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true, max: 100 } }
+    }
+  });
+}
+
+function exportCSV(){
+  const rows = getAllQuizResultsAuto();
+  if(!rows.length){ alert('No data to export.'); return; }
+  const header = ['quiz','id','name','email','city','institute','score','date'];
+  const dataRows = rows.map(r => header.map(h => JSON.stringify(r[h] || '')).join(','));
+  const csv = [header.join(','), ...dataRows].join('\n');
+  const blob = new Blob([csv], {type:'text/csv'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'quiz_results.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function clearAll(){
+  if(!confirm('Clear ALL quizzes data?')) return;
+  const keysToRemove = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (!k) continue;
+    if (/quiz/i.test(k) || /result/i.test(k) || /results/i.test(k)) keysToRemove.push(k);
+  }
+  keysToRemove.forEach(k => localStorage.removeItem(k));
+  renderAutoDashboard();
+}
+
+function goHome(){
+  window.location.href = 'CyberSecurity Awareness.html';
+}
+
+function renderTable() {
+  renderAutoDashboard();
+}
+
+window.addEventListener('load', function(){
+  try { renderAutoDashboard(); }
+  catch(e){ console.error('renderAutoDashboard error', e); }
+});
+</script>
+
+<!-- Link to your script.js (for login protection) -->
+<script src="script.js"></script>
+
+<!-- Login protection and logout function -->
+<script>
+// Set welcome name (you can improve this later by saving name on register/login)
+document.getElementById('welcomeUser').textContent = 'User';
+
+// Logout function
+function logout() {
+  if (confirm('Are you sure you want to logout?')) {
+    localStorage.removeItem('token');
+    window.location.href = 'index.html'; // Change to your home/login page if different
+  }
+}
+
+// Protect this page: redirect to login if no token
+if (!localStorage.getItem('token')) {
+  alert('Please login first to access the dashboard!');
+  window.location.href = 'login.html'; // Change to your actual login page name if different
+}
+</script>
+
+</body>
+</html>

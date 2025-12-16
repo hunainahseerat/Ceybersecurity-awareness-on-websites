@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Social Media Safety</title>
+  <style>
+    body{margin:0;font-family:Inter,Arial;background:#081426;color:#e8fbff}
+    header{background:#042233;padding:18px;text-align:center;color:#90f0ff;font-size:22px}
+    .wrap{max-width:930px;margin:36px auto;padding:20px;background:rgba(255,255,255,0.02);border-radius:12px}
+    .card{background:#071a33;padding:14px;border-radius:10px;margin-bottom:12px}
+    ul{margin-left:18px}
+    a.btn{display:inline-block;margin:10px 8px;padding:10px 16px;border-radius:8px;background:#85efff;color:#001;text-decoration:none;font-weight:700}
+
+    /* Video cover overlay styling */
+    .video-cover {
+      position: relative;
+      display: inline-block;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-top: 12px;
+      width: 100%;
+      box-shadow: 0 0 20px rgba(133,239,255,0.3);
+      transition: 0.3s ease-in-out;
+    }
+    .video-cover:hover {
+      transform: scale(1.03);
+      box-shadow: 0 0 30px rgba(133,239,255,0.5);
+    }
+    .video-cover::after {
+      content: '▶';
+      position: absolute;
+      font-size: 50px;
+      color: rgba(255,255,255,0.8);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+    .video-section {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header>Social Media Safety — Protect Your Online Profile</header>
+  <div class="wrap">
+    <h1>Quick summary</h1>
+    <p>Social platforms are useful but oversharing risks privacy, reputation and targeted attacks. Follow safe habits.</p>
+
+    <div class="card">
+      <h3>Privacy settings</h3>
+      <ul>
+        <li>Set accounts to private where possible</li>
+        <li>Limit who can see posts and friend lists</li>
+        <li>Review app permissions connected to accounts</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Think before you post</h3>
+      <ul>
+        <li>Avoid sharing location, travel dates, or sensitive personal info</li>
+        <li>Remember screenshots and data scraping — posts may stay forever</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Fake accounts & scams</h3>
+      <p>Ignore unknown messages asking for money or codes. Verify friend requests and report impersonation.</p>
+    </div>
+
+    <div class="card">
+      <h3>Recovery & safety tools</h3>
+      <ul>
+        <li>Enable 2FA on social accounts</li>
+        <li>Use account recovery options and update recovery email/phone</li>
+        <li>Use built-in privacy checkups (Facebook, Instagram, Twitter have tools)</li>
+      </ul>
+    </div>
+
+    <div style="margin-top:12px">
+      <h2>Videos: Social Media Safety Tips</h2>
+      <div class="video-section">
+        <a class="video-cover" href="https://youtu.be/yGSuROP_cmA?si=e1RVM8haPPOOsSca" target="_blank">
+          <img src="https://img.youtube.com/vi/yGSuROP_cmA/hqdefault.jpg" alt="Social Media Privacy Tips">
+        </a>
+        <a class="video-cover" href="https://youtu.be/k-lwYWnE4MQ?si=Vuoj5YRFZmZioI-J" target="_blank">
+          <img src="https://img.youtube.com/vi/k-lwYWnE4MQ/hqdefault.jpg" alt="Avoid Oversharing Online">
+        </a>
+        <a class="video-cover" href="https://youtu.be/ABWqtU0Yykk?si=2_O_jUk___18YKfC" target="_blank">
+          <img src="https://img.youtube.com/vi/ABWqtU0Yykk/hqdefault.jpg" alt="Detect Scams & Fake Accounts">
+        </a>
+      </div>
+    </div>
+
+    <footer style="margin-top:18px;display:flex;justify-content:center;gap:12px">
+      <a class="btn" onclick="history.back()">⬅ Back</a>
+      <a class="btn" href="Social Media Security.html">🏠 Home</a>
+    </footer>
+  </div>
+</body>
+</html>

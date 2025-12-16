@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phishing Quiz</title>
+
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&family=Great+Vibes&display=swap" rel="stylesheet">
+
+<style>
+/* ==== GENERAL STYLES ==== */
+body {
+    background: #0a0f24;
+    color: #fff;
+    font-family: Poppins, sans-serif;
+    margin:0;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+    padding:20px;
+    box-sizing:border-box;
+}
+button {
+    width:100%;
+    padding:12px;
+    border:none;
+    border-radius:8px;
+    background:#00eaff;
+    color:#000;
+    font-size:18px;
+    cursor:pointer;
+}
+button:hover { background:#0088aa; }
+
+/* ==== STUDENT INFO FORM ==== */
+#studentForm {
+    width:90%;
+    max-width:500px;
+    background: rgba(255,255,255,0.05);
+    padding:30px;
+    border-radius:15px;
+    box-shadow: 0 0 20px rgba(0,255,255,0.3);
+    animation: fadeIn 0.8s ease;
+}
+#studentForm input {
+    width:100%;
+    padding:12px;
+    margin:10px 0;
+    border:none;
+    border-radius:8px;
+    box-sizing:border-box;
+}
+
+/* ==== QUIZ BOX ==== */
+.quiz-box {
+    width:90%;
+    max-width:700px;
+    background: rgba(255,255,255,0.05);
+    padding:30px;
+    border-radius:15px;
+    box-shadow: 0 0 20px rgba(0,255,255,0.3);
+    animation: fadeIn 0.8s ease;
+}
+.question { font-size:20px; margin-bottom:15px; }
+.options label { display:block; margin:10px 0; cursor:pointer; }
+
+/* ==== RESULT INTERFACE ==== */
+#resultBox {
+    display:none;
+    text-align:center;
+    padding:40px 30px;
+    max-width:500px;
+    animation: fadeIn 1s ease;
+}
+.congratsText {
+    font-size:28px;
+    margin-bottom:20px;
+    opacity:0;
+    animation: floatIn 1s forwards;
+}
+@keyframes fadeIn { from {opacity:0; transform:translateY(10px);} to {opacity:1; transform:translateY(0);} }
+@keyframes floatIn { from { opacity:0; transform: translateY(-20px); } to { opacity:1; transform: translateY(0); } }
+.circle-wrapper {
+    position: relative;
+    width:200px;
+    height:200px;
+    margin:20px auto;
+}
+.progress-circle circle {
+    fill:none;
+    stroke-width:15;
+    transform: rotate(-90deg);
+    transform-origin: 50% 50%;
+    stroke-linecap: round;
+}
+.progress-circle .bg { stroke: rgba(255,255,255,0.1); }
+.progress-circle .progress {
+    stroke: #00eaff;
+    stroke-dasharray: 565;
+    stroke-dashoffset: 565;
+    transition: stroke-dashoffset 1s ease, stroke 1s ease;
+}
+.percentage {
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:translate(-50%, -50%);
+    font-size:36px;
+    font-weight:bold;
+}
+.levels { display:flex; justify-content:space-between; margin-top:25px; }
+.level-label span {
+    font-weight:bold;
+    font-size:16px;
+    padding:5px 10px;
+    border-radius:5px;
+    color:#000;
+    background:#555;
+    display:inline-block;
+    opacity:0.5;
+    transition: all 0.4s;
+}
+.level-label.beginner span { background:#ff4d4d; }
+.level-label.intermediate span { background:#ffaa00; }
+.level-label.advanced span { background:#4dff4d; }
+.level-label.expert span { background:#00eaff; }
+textarea {
+    width:100%;
+    height:100px;
+    margin-top:20px;
+    border-radius:10px;
+    padding:10px;
+    background:rgba(255,255,255,0.1);
+    border:none;
+    color:#fff;
+    box-sizing:border-box;
+}
+textarea::placeholder { color:#ccc; }
+
+/* ==== CERTIFICATE MODAL ==== */
+#certificateModal {
+    display:none;
+    position:fixed;
+    top:0; left:0;
+    width:100%; height:100%;
+    background: rgba(0,0,0,0.8);
+    justify-content:center;
+    align-items:center;
+    z-index:1000;
+    padding:20px;
+    box-sizing:border-box;
+}
+#certificate {
+    background:white;
+    color:#000;
+    width:900px;
+    max-width:95%;
+    padding:30px;
+    border-radius:12px;
+    position:relative;
+    text-align:left;
+    box-sizing:border-box;
+    display:flex;
+    gap:20px;
+}
+#certificate .left { flex: 1 1 60%; }
+#certificate .right { flex: 1 1 36%; text-align:center; }
+#certificate h1 { margin:10px 0; font-size:28px; color:#222; }
+#certificate h2 { margin:6px 0; font-size:20px; color:#333; }
+#certificate p { margin:6px 0; font-size:16px; color:#444; }
+#certificate .signature { font-family: 'Great Vibes', cursive; font-size:28px; color:#000; margin-top:10px; }
+#certificate .logo { width:80px; height:80px; border-radius:8px; background:#00eaff; display:inline-flex; align-items:center; justify-content:center; font-weight:700; color:#002; }
+#certificate .qr { width:100px; height:100px; margin:10px auto; background:#fafafa; padding:6px; border-radius:8px; display:flex; align-items:center; justify-content:center; }
+
+/* small helpers */
+.top-row { display:flex; align-items:center; gap:12px; }
+.cert-footer { margin-top:10px; font-size:13px; color:#666; display:flex; justify-content:space-between; }
+
+/* responsive */
+@media(max-width:880px){
+  #certificate { flex-direction:column; }
+  #certificate .right { order:2; }
+}
+
+/* animations */
+@keyframes floatInSmall { from {opacity:0; transform: translateY(-8px)} to {opacity:1; transform:translateY(0);} }
+</style>
+</head>
+<body>
+
+<!-- ==== STUDENT INFO FORM ==== -->
+<div id="studentForm">
+    <h2>Enter Your Information</h2>
+    <input type="text" id="studentName" placeholder="Full Name" required>
+    <input type="number" id="studentAge" placeholder="Age" required>
+    <input type="text" id="studentCity" placeholder="City" required>
+    <input type="email" id="studentEmail" placeholder="Email" required>
+    <input type="text" id="studentInstitute" placeholder="Institute (Optional)">
+    <div style="display:flex; gap:8px; margin-top:6px;">
+      <button onclick="startQuiz()" style="flex:1">Start Quiz</button>
+    </div>
+    <p style="font-size:13px; color:#ccc; margin-top:8px;">
+      If this email has been used before, the form will auto-fill with saved info.
+    </p>
+</div>
+
+<!-- ==== QUIZ BOX ==== -->
+<div class="quiz-box" id="quizBox" style="display:none;">
+    <div id="quizContent">
+        <h2>Phishing Quiz</h2>
+        <p class="question" id="questionText"></p>
+        <div class="options" id="options"></div>
+        <button id="nextBtn" onclick="nextQuestion()">Next</button>
+    </div>
+</div>
+
+<!-- ==== RESULT INTERFACE ==== -->
+<div id="resultBox" style="display:none;">
+  <h2 class="congratsText">Congratulations!</h2>
+  <div class="circle-wrapper">
+    <svg class="progress-circle" width="200" height="200">
+      <circle class="bg" cx="100" cy="100" r="90"></circle>
+      <circle class="progress" cx="100" cy="100" r="90"></circle>
+    </svg>
+    <div class="percentage" id="scoreText"></div>
+  </div>
+  <div class="levels">
+    <div class="level-label beginner"><span>B</span></div>
+    <div class="level-label intermediate"><span>I</span></div>
+    <div class="level-label advanced"><span>A</span></div>
+    <div class="level-label expert"><span>E</span></div>
+  </div>
+  <textarea id="feedback" placeholder="Your suggestions..."></textarea>
+  <button onclick="downloadCertificate()" id="downloadBtn" style="max-width:360px; margin:18px auto 0; display:block;">Get Certificate</button>
+</div>
+
+<!-- ==== CERTIFICATE MODAL ==== -->
+<div id="certificateModal" aria-hidden="true">
+    <div id="certificate" role="document">
+        <div class="left">
+            <div class="top-row">
+               <img src="certificateBadge.png" alt="Certificate Badge" height="100" width="100">
+                <div>
+                  <div style="font-weight:700; font-size:18px; color:#111;">Certificate of Completion</div>
+                  <div style="font-size:13px; color:#666;">Awarded for successfully completing the Phishing Awareness Quiz</div>
+                </div>
+            </div>
+
+            <h1 id="certName">Name: </h1>
+            <h2 id="certCourse">Course: Phishing Awareness</h2>
+            <p id="certPercent">Score: </p>
+            <p id="certID">Verification ID: </p>
+
+            <div style="margin-top:18px;">
+              <div class="signature" id="signatureText">Kiran Tahir</div>
+              <div style="font-size:13px; color:#666; margin-top:6px;">Instructor</div>
+            </div>
+
+            <div class="cert-footer">
+              <div>Issued by: Cyber Security Awareness</div>
+              <div id="certDate">Date: </div>
+            </div>
+        </div>
+
+        <div class="right">
+            <div style="margin-top:6px; font-weight:700; color:#222;">CERT</div>
+            <div class="qr" id="qrCode"></div>
+            <div style="margin-top:12px;">
+              <button onclick="closeCertificate()" style="background:#eee; color:#000; margin-bottom:8px;">Close</button><br>
+              <button onclick="saveCertificate()">Download PNG</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- libs -->
+<script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+<script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+
+<script>
+/* ====== localStorage keys and helpers ====== */
+const STORAGE_KEY = 'phishingQuizResults_v1';
+const CURRENT_KEY = 'phishingQuizCurrent_v1';
+
+function readResults(){
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  } catch(e) { return []; }
+}
+function saveResults(arr){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(arr || []));
+}
+
+/* ==== STUDENT INFO & START QUIZ ==== */
+let studentInfo = {};
+function startQuiz(){
+    const name = document.getElementById("studentName").value.trim();
+    const age = document.getElementById("studentAge").value.trim();
+    const city = document.getElementById("studentCity").value.trim();
+    const email = document.getElementById("studentEmail").value.trim();
+    const institute = document.getElementById("studentInstitute").value.trim();
+    if(!name || !age || !city || !email){ alert("Fill all required fields!"); return; }
+    studentInfo = {name, age, city, email, institute};
+    // save current student for prefill later
+    localStorage.setItem(CURRENT_KEY, JSON.stringify(studentInfo));
+    document.getElementById("studentForm").style.display="none";
+    document.getElementById("quizBox").style.display="block";
+    loadQuestion();
+}
+
+/* autofill if email exists */
+document.getElementById('studentEmail').addEventListener('blur', function(){
+  const email = this.value.trim();
+  if(!email) return;
+  const all = readResults();
+  // find last entry with this email
+  for(let i=all.length-1;i>=0;i--){
+    if(all[i].email === email){
+      // prefill form
+      document.getElementById('studentName').value = all[i].name || '';
+      document.getElementById('studentAge').value = all[i].age || '';
+      document.getElementById('studentCity').value = all[i].city || '';
+      document.getElementById('studentInstitute').value = all[i].institute || '';
+      break;
+    }
+  }
+});
+
+/* helper to go to dashboard */
+function goToDashboard(){
+  window.location.href = 'dashboard.html';
+}
+
+/* ==== QUIZ DATA (unchanged) ==== */
+const questions = [
+{q:"What is phishing?", o:["A type of cyber attack","A fishing technique","A network tool","An antivirus"], a:0},
+{q:"Phishing emails usually:", o:["Ask for personal info","Contain fish recipes","Always have attachments","None"], a:0},
+{q:"Suspicious link signs include:", o:["Misspelled URL","HTTPS","Known domain","Logo only"], a:0},
+{q:"Phishing attacks target:", o:["Individuals","Organizations","Both","None"], a:2},
+{q:"A common phishing trick is:", o:["Fake login pages","System update","Software patch","Rebooting"], a:0},
+{q:"Verify sender by:", o:["Checking email address","Opening attachment","Ignoring","Forwarding"], a:0},
+{q:"Never click links in:", o:["Suspicious emails","Trusted sites","Official apps","Bank portal"], a:0},
+{q:"Phishing can happen on:", o:["Email","SMS","Social Media","All of the above"], a:3},
+{q:"A safe action if unsure is:", o:["Type URL manually","Click link","Open attachment","Reply email"], a:0},
+{q:"Signs of phishing include:", o:["Urgency or threat","Friendly greeting","Known contact","Signature"], a:0},
+{q:"Suspicious attachments can:", o:["Install malware","Clean system","Speed up PC","Encrypt files safely"], a:0},
+{q:"Phishing emails often have:", o:["Poor grammar","Professional language","Company logo","Valid URL"], a:0},
+{q:"Hovering over a link shows:", o:["Real destination URL","Nothing","Email sender","Random icon"], a:0},
+{q:"Always use this to stay safe:", o:["Anti-phishing tools","Open unknown links","Share password","Ignore updates"], a:0},
+{q:"Report phishing to:", o:["IT or platform","Friends","Social media","Ignore"], a:0}
+];
+
+let index=0, score=0;
+
+function loadQuestion(){
+    const q = questions[index];
+    document.getElementById("questionText").innerText = q.q;
+    document.getElementById("options").innerHTML = q.o.map((x,i)=>
+        `<label style="display:block;margin:10px 0;cursor:pointer;"><input type='radio' name='opt' value='${i}'> ${x}</label>`
+    ).join("");
+    document.getElementById("nextBtn").disabled = true;
+    const radios = document.querySelectorAll("input[name='opt']");
+    radios.forEach(radio => radio.addEventListener('change', ()=> {
+        document.getElementById("nextBtn").disabled = false;
+    }));
+}
+function nextQuestion(){
+    let selected = document.querySelector("input[name='opt']:checked");
+    if(!selected) return alert("Please select an option!");
+    if(selected.value == questions[index].a) score++;
+    index++;
+    if(index<questions.length) loadQuestion();
+    else showResult();
+}
+
+/* load first question only if quiz visible (startQuiz triggers loadQuestion) */
+/* showResult & save to localStorage */
+function showResult(){
+    document.getElementById("quizBox").style.display="none";
+    document.getElementById("resultBox").style.display="block";
+
+    let percent = Math.round((score/questions.length)*100);
+    document.getElementById("scoreText").innerText = percent + "%";
+
+    const circle = document.querySelector('.progress-circle .progress');
+    const radius = circle.r.baseVal.value;
+    const circumference = 2*Math.PI*radius;
+    const offset = circumference - (percent/100)*circumference;
+    circle.style.strokeDashoffset = offset;
+
+    const levels = [
+        {percent:40, class:'beginner'},
+        {percent:70, class:'intermediate'},
+        {percent:90, class:'advanced'},
+        {percent:100, class:'expert'}
+    ];
+    levels.forEach(l=>{
+        const el = document.querySelector('.level-label.'+l.class+' span');
+        if(percent >= l.percent-(l.percent- (l===levels[0]?0:levels[levels.indexOf(l)-1].percent))) {
+            el.style.opacity=1;
+            el.style.transform='scale(1.2)';
+        }
+    });
+
+    // Only allow certificate if >=60%
+    const downloadBtn = document.getElementById("downloadBtn");
+    if(percent<60){ downloadBtn.style.display="none"; }
+    else { downloadBtn.style.display="block"; }
+
+    // Save result entry to localStorage
+    saveStudentResult(percent);
+}
+
+/* Save student result to localStorage */
+function saveStudentResult(percent){
+    // get feedback text if needed
+    const feedback = document.getElementById('feedback').value.trim();
+    // ensure studentInfo exists (from startQuiz) else try current saved
+    if(!studentInfo || !studentInfo.email){
+      const cur = localStorage.getItem(CURRENT_KEY);
+      if(cur) studentInfo = JSON.parse(cur);
+    }
+    const now = new Date();
+    const entry = {
+      id: 'R' + Math.floor(100000 + Math.random()*900000),
+      name: studentInfo.name || '—',
+      age: studentInfo.age || '',
+      city: studentInfo.city || '',
+      email: studentInfo.email || '',
+      institute: studentInfo.institute || '',
+      score: percent,
+      date: now.toISOString(),
+      feedback: feedback
+    };
+    const arr = readResults();
+    arr.push(entry);
+    saveResults(arr);
+}
+
+/* ==== CERTIFICATE FUNCTIONS ==== */
+function downloadCertificate(){
+    const modal = document.getElementById("certificateModal");
+    const percent = Math.round((score/questions.length)*100);
+    document.getElementById("certName").innerText = "Name: " + (studentInfo.name || '—');
+    document.getElementById("certPercent").innerText = "Score: " + percent + "%";
+    document.getElementById("certID").innerText = "Verification ID: " + Math.floor(Math.random()*1000000);
+    document.getElementById("certDate").innerText = new Date().toLocaleDateString();
+
+    // Generate QR Code (as canvas inside container)
+    const qrDiv = document.getElementById("qrCode");
+    qrDiv.innerHTML = ''; // clear
+    QRCode.toCanvas(document.createElement('canvas'), `Name: ${studentInfo.name}\nScore: ${percent}%`, { width: 100 }, function (err, canvas) {
+        if(err) { console.error(err); }
+        else { qrDiv.appendChild(canvas); }
+        modal.style.display="flex";
+        modal.setAttribute('aria-hidden','false');
+    });
+}
+
+function closeCertificate(){ 
+  document.getElementById("certificateModal").style.display="none"; 
+  document.getElementById("certificateModal").setAttribute('aria-hidden','true');
+}
+function saveCertificate(){
+    const certElem = document.getElementById("certificate");
+    const scale = 2; // better resolution
+    html2canvas(certElem, { scale: scale, useCORS:true }).then(canvas=>{
+        const link = document.createElement("a");
+        link.download = `${(studentInfo.name || 'certificate').replace(/\s+/g,'_')}_certificate.png`;
+        link.href = canvas.toDataURL("image/png", 1.0);
+        link.click();
+    }).catch(err => {
+        console.error(err);
+        alert("Sorry, download failed. Try opening the page in a normal browser (not file viewer).");
+    });
+}
+
+/* helper: go home (unused but kept) */
+function goHome(){ window.location.href="CyberSecurity Awareness.html"; }
+</script>
+</body>
+</html>

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>System Security Guide</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #070b1a;
+      color: #fff;
+    }
+
+    header {
+      background: #0c132f;
+      padding: 20px;
+      text-align: center;
+      font-size: 26px;
+      color: #00eaff;
+      letter-spacing: 1px;
+      box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+    }
+
+    .container {
+      max-width: 950px;
+      margin: 40px auto;
+      padding: 20px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 15px;
+      box-shadow: 0 0 25px rgba(0, 255, 255, 0.2);
+    }
+
+    h2 {
+      color: #00eaff;
+      margin-bottom: 10px;
+    }
+
+    p {
+      opacity: 0.9;
+      line-height: 1.6;
+    }
+
+    img {
+      width: 100%;
+      border-radius: 12px;
+      margin: 20px 0;
+      cursor: pointer;
+    }
+
+    .btn-box {
+      text-align: center;
+      margin-top: 30px;
+    }
+
+    .home-btn {
+      padding: 12px 25px;
+      border: none;
+      background: #00eaff;
+      color: #000;
+      font-size: 18px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .home-btn:hover {
+      background: #009db5;
+    }
+
+    /* Video cover overlay */
+    .video-cover {
+      position: relative;
+      display: inline-block;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+      transition: 0.3s ease-in-out;
+    }
+
+    .video-cover:hover {
+      transform: scale(1.03);
+      box-shadow: 0 0 30px rgba(0, 255, 255, 0.5);
+    }
+
+    .video-cover::after {
+      content: '▶';
+      position: absolute;
+      font-size: 60px;
+      color: rgba(255,255,255,0.8);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+<header>System Security – Full Guide</header>
+
+<div class="container">
+
+  <h2>Overview</h2>
+  <p>
+    System Security ensures your computer stays safe from hackers, malware, and unauthorized access.
+    A secure system prevents data theft, privacy leaks, ransomware attacks, and performance damage.
+  </p>
+
+  <h2>1. Keep Your System Updated</h2>
+  <p>
+    Updates fix vulnerabilities that attackers often exploit. Always keep Windows, macOS, or Linux fully updated.
+  </p>
+  <img src="k.jpg" alt="System Update" />
+
+  <h2>2. Antivirus & Firewall</h2>
+  <p>
+    Use trusted antivirus software. The firewall blocks unauthorized traffic trying to enter your system.
+  </p>
+  <img src="antivirus&Firewall.png" alt="Antivirus" />
+
+  <h2>3. Avoid Pirated Software</h2>
+  <p>
+    90% pirated software contains hidden trojans or keyloggers. Use official websites only.
+  </p>
+
+  <h2>4. Beware of Suspicious Files</h2>
+  <p>
+    Do not open unknown email attachments, cracked games, or random ZIP/RAR files.
+  </p>
+  <img src="suspiciousFile.jpg" alt="Malware Warning" />
+
+  <h2>5. Recommended Video</h2>
+  <a class="video-cover" href="https://youtu.be/1tl4eLB_sHY?si=EKvWsE3F3Zt2Ty58" target="_blank">
+    <img src="https://img.youtube.com/vi/1tl4eLB_sHY/hqdefault.jpg" alt="Recommended Video Cover" />
+  </a>
+
+  <div class="btn-box">
+    <button class="home-btn" onclick="window.location.href='CyberSecurity Awareness.html'">⬅ Back to Home</button>
+  </div>
+
+</div>
+
+</body>
+</html>

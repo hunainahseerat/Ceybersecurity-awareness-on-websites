@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Network & WiFi Security</title>
+  <style>
+    body{margin:0;font-family:Inter,Arial;background:#071227;color:#e7fbff}
+    header{background:#052033;padding:18px;text-align:center;color:#8ee9ff;font-size:22px}
+    .wrap{max-width:1000px;margin:36px auto;padding:20px;background:rgba(255,255,255,0.02);border-radius:12px}
+    .card{background:#071a33;padding:14px;border-radius:10px;margin-bottom:14px}
+    ul{margin-left:18px}
+    a.btn{display:inline-block;margin:10px 8px;padding:10px 16px;border-radius:8px;background:#80eaff;color:#001;text-decoration:none;font-weight:700}
+
+    /* Video cover overlay */
+    .video-cover {
+      position: relative;
+      display: inline-block;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-top: 12px;
+      width: 100%;
+      box-shadow: 0 0 20px rgba(128,234,255,0.3);
+      transition: 0.3s ease-in-out;
+    }
+
+    .video-cover:hover {
+      transform: scale(1.03);
+      box-shadow: 0 0 30px rgba(128,234,255,0.5);
+    }
+
+    .video-cover::after {
+      content: '▶';
+      position: absolute;
+      font-size: 50px;
+      color: rgba(255,255,255,0.8);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    .video-section {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header>Network & Wi-Fi Security — Guide</header>
+  <div class="wrap">
+    <h1>Overview</h1>
+    <p>Network security protects your devices and traffic from interception, unauthorized access and misuse.</p>
+
+    <div class="card">
+      <h3>Secure your Wi-Fi</h3>
+      <ul>
+        <li>Change default router admin password immediately</li>
+        <li>Use WPA3 (or WPA2-AES) encryption; avoid WEP</li>
+        <li>Disable WPS and remote admin if not needed</li>
+        <li>Use a unique SSID (don't broadcast personal info)</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Network segmentation & guest networks</h3>
+      <p>Put IoT and guest devices on a guest network to isolate them from main devices.</p>
+    </div>
+
+    <div class="card">
+      <h3>Use VPN for public Wi-Fi</h3>
+      <p>When on public networks, use a trustworthy VPN to encrypt traffic.</p>
+      <ul>
+        <li>Recommended VPN resources: <a class="link" href="https://www.wireshark.org" target="_blank">Wireshark (analysis)</a>, <a class="link" href="https://nmap.org/" target="_blank">Nmap (network discovery)</a></li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Monitor & update</h3>
+      <ul>
+        <li>Keep router firmware updated (check manufacturer site)</li>
+        <li>Review connected devices list regularly</li>
+        <li>Enable automatic security updates where possible</li>
+      </ul>
+    </div>
+
+    <div style="margin-top:12px">
+      <h2>Videos: Network & Wi-Fi Security Tips</h2>
+      <div class="video-section">
+        <a class="video-cover" href="https://youtu.be/1EDyapAZ25M?si=eVvKzP2hsuZbvUk2" target="_blank">
+          <img src="https://img.youtube.com/vi/1EDyapAZ25M/hqdefault.jpg" alt="Securing Home Wi-Fi">
+        </a>
+        <a class="video-cover" href="https://youtu.be/nHWT59HZk10?si=CCmWcaWHhn76lvo4" target="_blank">
+          <img src="https://img.youtube.com/vi/nHWT59HZk10/hqdefault.jpg" alt="Using VPNs & Safe Public Wi-Fi">
+        </a>
+        <a class="video-cover" href="https://youtu.be/dqCiCvVjY6M?si=yaEQ9I0f4g3SW0fS" target="_blank">
+          <img src="https://img.youtube.com/vi/dqCiCvVjY6M/hqdefault.jpg" alt="Network Monitoring & Router Security">
+        </a>
+      </div>
+    </div>
+
+    <footer style="margin-top:18px;display:flex;justify-content:center;gap:12px">
+      <a class="btn" onclick="history.back()">⬅ Back</a>
+      <a class="btn" href="Network Security.html">🏠 Home</a>
+    </footer>
+  </div>
+</body>
+</html>
